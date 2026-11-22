@@ -8,12 +8,13 @@
 
     # From ~/.bashrc
     shellAliases = {
+      bu = "sudo bu";
+      gtop = "gputaskman";
       ls = "eza";
       rc = "(claude -p /exit)";
       rcc = "(cd /home/hisoft/Documents/store-dashboard && claude exit)";
       so = "kscreen-doctor --dpms off";
-      bu = "sudo bu";
-      gtop = "gputaskman";
+      up = "(cd ~/nixos-config/ && just upi && just switch)";
       # Was `nix profile upgrade claude-desktop-extra --no-write-lock-file`. Claude Desktop
       # is now a flake input: this updates that input and shows what changed in
       # flake.lock. Review it, then rebuild with `nixos-rebuild switch --sudo`
@@ -21,8 +22,6 @@
       claude-update = "nix flake update claude-desktop-extra --flake /etc/nixos && git -C /etc/nixos diff flake.lock";
       claude-exit = "systemctl --user stop 'app-com.anthropic.Claude*'";
       copilot = "COPILOT_RUN_APP=1 copilot";
-      # claude-cowork = "nix run --no-write-lock-file github:patrickjaja/claude-cowork-service";
-      # claude-desktop = "nix run --no-write-lock-file github:patrickjaja/claude-desktop-bin";
     };
 
     # From ~/.bashrc. initExtra runs after Home Manager's interactive-shell guard, so
