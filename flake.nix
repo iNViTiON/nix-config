@@ -35,7 +35,7 @@
     # No `follows`: it builds with the nixpkgs lock upstream ships and tested with.
     # (`follows` stays on home-manager and lanzaboote, which plug into the system itself
     # and whose docs recommend it.)
-    auto-cpufreq.url = "github:AdnanHodzic/auto-cpufreq/v3.1.0";
+    auto-cpufreq.url = "github:AdnanHodzic/auto-cpufreq/v3.2.0";
 
     # Was `builtins.fetchTarball ".../nixpkgs-xr/archive/main.tar.gz"` in vr.nix.
     # Uncomment together with the ./modules/vr.nix import in hosts/mix-nixos/default.nix.
