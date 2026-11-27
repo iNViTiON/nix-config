@@ -70,6 +70,14 @@
     # cached build and gets compiled here instead. Update: `just upp strata`.
     strata.url = "github:iNViTiON/strata/release";
 
+    # Ladybird browser, official alpha releases (modules/browsers.nix). Its bot checks for a
+    # release every 12 h and only merges to `main` after CI has built it and uploaded it to
+    # the sayidabyan Cachix cache (./modules/nix.nix). Download only, never compiled here
+    # (hours): no `follows` and no overlay, or the build stops matching the cached one, and
+    # `just switch` refuses to rebuild if the locked version isn't in the cache
+    # (Justfile, _ladybird-cached). Update: `just upp ladybird`.
+    ladybird.url = "github:sayidabyan/ladybird-flake";
+
     # Th1nkK1D's NixOS config, for its Codiff (Git diff viewer) package, not in nixpkgs yet;
     # used by modules/nix.nix. Only the package file is taken (`flake = false`), built with
     # our nixpkgs-unstable. Update: `just upp th1nkk1d`.

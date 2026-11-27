@@ -68,13 +68,20 @@
   # Binary cache for my Strata fork (github:iNViTiON/strata, `release` branch): its CI
   # uploads the built package, signed with my own key, so it's downloaded instead of
   # compiled here. Anything not signed by this key is refused.
-  # Also numtide's cache (same as lk-nix) for llm-agents.nix packages (agent-browser).
+  # Also numtide's cache (same as lk-nix) for llm-agents.nix packages (agent-browser),
+  # and sayidabyan's for Ladybird (the `ladybird` input in ../flake.nix, ./browsers.nix):
+  # a third-party key, trusted for any path it serves, so drop it with Ladybird.
   nix.settings.extra-substituters = [
     "https://invition.cachix.org"
     "https://cache.numtide.com"
+    "https://sayidabyan.cachix.org"
   ];
   nix.settings.extra-trusted-public-keys = [
     "invition.cachix.org-1:UBnayz18duoQrchGIMu740K49/WVsaa8dThirDR/Hd4="
     "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+    "sayidabyan.cachix.org-1:AyabZhWClebxTMNzYHJNPX2gDpqxPErYrwCe+tGINC0="
   ];
+  # A failed download from a cache is an error, not a cue to compile the package here
+  # (Nix's default; set so Ladybird can't silently turn into a multi-hour build).
+  nix.settings.fallback = false;
 }

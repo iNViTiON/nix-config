@@ -1,5 +1,5 @@
-# Browsers next to Vivaldi (./packages.nix, still the default browser): Helium, and the
-# extensions both of them get.
+# Browsers next to Vivaldi (./packages.nix, still the default browser): Helium, Ladybird,
+# and the extensions Vivaldi and Helium both get.
 #
 # Helium reads the same system folders as Chromium: native-messaging hosts from
 # /etc/chromium/native-messaging-hosts, so Bitwarden, Plasma Integration and Web eID
@@ -67,6 +67,14 @@ in
     # Written to /etc/chromium/policies/managed (and /etc/helium/...).
     policies = extensionPolicy;
   };
+
+  # Ladybird (alpha), from its flake's own package: downloaded from its cache, never built
+  # here (../flake.nix, `ladybird` input). Not `programs.ladybird`: that installs
+  # pkgs.ladybird, 26.05's old snapshot. fontDir is the one other thing that module sets.
+  environment.systemPackages = [
+    inputs.ladybird.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
+  fonts.fontDir.enable = true;
 
   # Helium windows for the agent accounts (mitch, mälu). Each has its own profile folder
   # in ~/.agent-browser/profiles, shared with agent-browser (`AB_PROFILE=mitch`, the

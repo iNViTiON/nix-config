@@ -16,27 +16,53 @@ default:
 # adds it, or a rollback to before it) they fall back to nixos-rebuild. `debug` stays on
 # plain nixos-rebuild.
 
+# Ladybird must come from its Cachix cache, never be compiled here (hours; `ladybird` input
+# in flake.nix). Runs before every recipe that builds the system: aborts if the locked
+# version isn't in the cache (not uploaded yet, or evicted), and downloads it first when
+# this machine doesn't use the cache yet (the switch that adds it to nix.conf), as root,
+# with the cache passed on the command line. A bare store path has no build recipe, so
+# that step can only download or fail.
+[private]
+_ladybird-cached:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cache=https://sayidabyan.cachix.org
+    key=sayidabyan.cachix.org-1:AyabZhWClebxTMNzYHJNPX2gDpqxPErYrwCe+tGINC0=
+    out=$(nix eval --impure --raw --expr \
+        "(builtins.getFlake \"$PWD\").inputs.ladybird.packages.x86_64-linux.default.outPath" 2>/dev/null)
+    if nix path-info "$out" >/dev/null 2>&1; then exit 0; fi
+    if ! nix path-info --store "$cache" "$out" >/dev/null 2>&1; then
+        echo "Ladybird: $out is not in $cache, so this rebuild would compile it." >&2
+        echo "Stopped. Run 'just upp ladybird' (its main branch is always cached), or retry later." >&2
+        exit 1
+    fi
+    if ! nix config show substituters | grep -qF "$cache"; then
+        echo "Ladybird: downloading it from $cache before the rebuild (sudo)"
+        sudo nix build --no-link --option extra-substituters "$cache" \
+            --option extra-trusted-public-keys "$key" "$out"
+    fi
+
 # Build, activate and make it the boot default
-switch:
+switch: _ladybird-cached
     sudo echo
     if command -v nh >/dev/null; then nh os switch --quiet; else nixos-rebuild switch --sudo; fi
 
 alias deploy := switch
 
 # Same as switch, with full traces and build logs
-debug:
+debug: _ladybird-cached
     nixos-rebuild switch --sudo --show-trace --print-build-logs --verbose
 
 # Build and make it the boot default, but don't activate until reboot
-boot:
+boot: _ladybird-cached
     if command -v nh >/dev/null; then nh os boot --quiet; else nixos-rebuild boot --sudo; fi
 
 # Activate without adding a boot entry (reverts on reboot)
-test:
+test: _ladybird-cached
     if command -v nh >/dev/null; then nh os test --quiet; else nixos-rebuild test --sudo; fi
 
 # Build only, then list what would change compared to the running system
-diff:
+diff: _ladybird-cached
     if command -v nh >/dev/null; then nh os build --quiet; else nixos-rebuild build \
         && nix store diff-closures /run/current-system ./result; fi
 
