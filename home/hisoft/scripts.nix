@@ -23,6 +23,21 @@
       text = builtins.readFile ./scripts/boot-next.sh;
     })
 
+    # Running programs still on an older build than the current system, e.g. Helium
+    # after a switch that updated it (`nix-outdated`, or `sudo nix-outdated` for all users).
+    (pkgs.writeShellApplication {
+      name = "nix-outdated";
+      runtimeInputs = with pkgs; [
+        osConfig.nix.package
+        coreutils
+        gnugrep
+        gnused
+        gawk
+        getent
+      ];
+      text = builtins.readFile ./scripts/nix-outdated.sh;
+    })
+
     # Unlock and mount the BitLocker partition (alias `bu` runs it with sudo).
     # mount/umount and the mount.ntfs-3g helper come from the system (util-linux only
     # looks for mount helpers in system paths, so ntfs3g stays in ../../modules/packages.nix).

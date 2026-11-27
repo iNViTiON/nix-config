@@ -42,15 +42,27 @@ _ladybird-cached:
             --option extra-trusted-public-keys "$key" "$out"
     fi
 
+# After a switch: programs still running the build from before it (home/hisoft/scripts/
+# nix-outdated.sh), e.g. Helium after an update; restart them to get the new one. As root
+# while sudo is still unlocked from the switch, so system services are included; else
+# only your own processes. Skipped on the switch that first installs nix-outdated.
+[private]
+_outdated:
+    #!/usr/bin/env bash
+    p=$(command -v nix-outdated) || exit 0
+    echo
+    echo "Still running an older build (restart to update):"
+    if sudo -n true 2>/dev/null; then sudo -n "$p"; else "$p"; fi || true
+
 # Build, activate and make it the boot default
-switch: _ladybird-cached
+switch: _ladybird-cached && _outdated
     sudo echo
     if command -v nh >/dev/null; then nh os switch --quiet; else nixos-rebuild switch --sudo; fi
 
 alias deploy := switch
 
 # Same as switch, with full traces and build logs
-debug: _ladybird-cached
+debug: _ladybird-cached && _outdated
     nixos-rebuild switch --sudo --show-trace --print-build-logs --verbose
 
 # Build and make it the boot default, but don't activate until reboot
@@ -58,7 +70,7 @@ boot: _ladybird-cached
     if command -v nh >/dev/null; then nh os boot --quiet; else nixos-rebuild boot --sudo; fi
 
 # Activate without adding a boot entry (reverts on reboot)
-test: _ladybird-cached
+test: _ladybird-cached && _outdated
     if command -v nh >/dev/null; then nh os test --quiet; else nixos-rebuild test --sudo; fi
 
 # Build only, then list what would change compared to the running system

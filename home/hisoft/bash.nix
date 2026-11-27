@@ -14,6 +14,8 @@
       rc = "(claude -p /exit)";
       rcc = "(cd /home/hisoft/Documents/store-dashboard && claude exit)";
       so = "kscreen-doctor --dpms off";
+      # Programs still on a build from before the last switch (also runs after `just switch`).
+      outdated-process-check = "nix-outdated";
       up = "(cd ~/nixos-config/ && just upi && just switch)";
       # Was `nix profile upgrade claude-desktop-extra --no-write-lock-file`. Claude Desktop
       # is now a flake input: this updates that input and shows what changed in
