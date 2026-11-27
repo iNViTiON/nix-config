@@ -1,4 +1,4 @@
-# Running processes whose program is an older build than the current system has, e.g.
+# Running processes whose program is a build from before the last switch, e.g.
 # Helium still running the version from before the last `just switch`. Restart (or log
 # out, or reboot) to pick up the new one. Run with sudo to include root's and other
 # users' processes (system services).
@@ -14,9 +14,17 @@ for p in "/etc/profiles/per-user/$user" "$home/.nix-profile" "$home/.local/state
   if [[ -e $p ]]; then roots+=("$p"); fi
 done
 nix-store -qR "${roots[@]}" | sort -u > "$tmp/current"
-# /nix/store/<hash>-helium-0.22.5.1 -> helium-0.22.5.1, and without the version -> helium
+# /nix/store/<hash>-helium-0.22.5.1 -> helium-0.22.5.1
 sed -E 's|^/nix/store/[a-z0-9]{32}-||' "$tmp/current" | sort -u > "$tmp/names"
-sed -E 's/-[0-9][^-]*(-[a-z]+)?$//' "$tmp/names" | sort -u > "$tmp/pnames"
+
+# What earlier generations (and the booted system) had: a running program found only here
+# was left behind by a switch. One found in neither came from elsewhere (a dev shell, a
+# venv, nix run), and is only listed, not called outdated.
+old=(/run/booted-system /nix/var/nix/profiles/system-*-link)
+for p in "$home"/.local/state/nix/profiles/home-manager-*-link; do
+  if [[ -e $p ]]; then old+=("$p"); fi
+done
+nix-store -qR "${old[@]}" 2>/dev/null | sort -u > "$tmp/old" || true
 
 denied=0
 for d in /proc/[0-9]*; do
@@ -39,24 +47,22 @@ for d in /proc/[0-9]*; do
   pname=$(sed -E 's/-[0-9][^-]*(-[a-z]+)?$//' <<< "$name")
   ver=${name#"$pname"-}
   comm=$(cat "$d/comm" 2>/dev/null || echo '?')
-  if grep -qxF "$name" "$tmp/names"; then
+  if ! grep -qxF "$path" "$tmp/old"; then
+    printf 'OTHER\t%s\t%s\t%s\t\n' "$pid" "$comm" "$name"
+  elif grep -qxF "$name" "$tmp/names"; then
     # Same name and version, another hash: rebuilt against updated libraries.
     printf 'REBUILT\t%s\t%s\t%s\t\n' "$pid" "$comm" "$name"
-  elif grep -qxF "$pname" "$tmp/pnames"; then
-    # The system's versions of this package; prefer one with the same major version
-    # (kwallet 5 and 6 are both installed).
+  else
+    # The current system's versions of this package; prefer one with the same major
+    # version (kwallet 5 and 6 are both installed).
     mapfile -t vers < <(grep -E "^${pname//./\\.}-[0-9]" "$tmp/names" | sed "s/^${pname//./\\.}-//")
     new=""
     for v in "${vers[@]}"; do
       if [[ ${v%%.*} == "${ver%%.*}" ]]; then new=$v; break; fi
     done
-    if [[ -z $new ]]; then new=${vers[0]:-?}; fi
-    newest=$(printf '%s\n%s\n' "$ver" "$new" | sort -V | tail -n 1)
-    status=OUTDATED
-    if [[ $newest == "$ver" ]]; then status=OTHER; fi
-    printf '%s\t%s\t%s\t%s\t-> %s\n' "$status" "$pid" "$comm" "$name" "$pname-$new"
-  else
-    printf 'OTHER\t%s\t%s\t%s\t\n' "$pid" "$comm" "$name"
+    if [[ -z $new ]]; then new=${vers[0]:-}; fi
+    if [[ -n $new ]]; then to="-> $pname-$new"; else to="(no longer in the system)"; fi
+    printf 'OUTDATED\t%s\t%s\t%s\t%s\n' "$pid" "$comm" "$name" "$to"
   fi
 done > "$tmp/out"
 
@@ -66,8 +72,9 @@ if [[ -s $tmp/out ]]; then
     END { for (k in p) { split(k, a, "\t"); printf "%-9s %-40s %-30s [%s: %s]\n", a[1], a[2], a[3], c[k], p[k] } }' \
     "$tmp/out" | sort
   echo
-  echo "OUTDATED: an older version than the current system has. REBUILT: same version,"
-  echo "rebuilt against new libraries. OTHER: not from this system (dev shell, venv, nix run)."
+  echo "OUTDATED: from before a switch, the system now has another version. REBUILT: same"
+  echo "version, rebuilt against new libraries. OTHER: never part of this system (a dev shell,"
+  echo "a venv, nix run): updated by updating whatever started it."
 else
   echo "Every readable process runs the current system's build."
 fi
