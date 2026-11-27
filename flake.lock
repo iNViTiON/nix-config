@@ -704,11 +704,11 @@
         "nixpkgs-darwin-legacy": "nixpkgs-darwin-legacy"
       },
       "locked": {
-        "lastModified": 1793294904,
-        "narHash": "sha256-+ZNmuw4Ydg1eklvV/zpNfL3+zxi9iGNeIHGRdgIYkDg=",
+        "lastModified": 1795601404,
+        "narHash": "sha256-Xl0HE3zSNjwO1fYjIZSL4oNux/FY3WEhVzPL/Vu7xUs=",
         "owner": "nolabs-ai",
         "repo": "nono",
-        "rev": "6880db1cd13433884acf84df195a2f5ebfcc52a2",
+        "rev": "d4d1c7742bd22b9eba0adb68a0b2f4c73eccd71e",
         "type": "github"
       },
       "original": {
