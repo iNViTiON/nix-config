@@ -32,7 +32,14 @@ let
       export AGENT_BROWSER_EXECUTABLE_PATH=/run/current-system/sw/bin/helium
       # agent-browser starts Chromium with --password-store=basic; Helium encrypts cookies
       # with KWallet, so without this a profile copied from Helium looks signed out.
-      export AGENT_BROWSER_ARGS="--password-store=kwallet6''${AGENT_BROWSER_ARGS:+,$AGENT_BROWSER_ARGS}"
+      # Headless Chromium reports "HeadlessChrome/<v>" with no " Chrome/", so the Bitwarden
+      # extension takes it for Safari and runs its Safari-only vault-timeout loop, which on
+      # Chrome never waits: ~2 CPU cores for as long as the browser is open. A launch flag,
+      # not --user-agent (CDP, pages only), so the extension's service worker gets it too.
+      # Commas inside the UA are fine: agent-browser only splits before "--".
+      chromium=$(/run/current-system/sw/bin/helium --version | sed -n 's/.*(Chromium \([0-9]*\)\..*/\1/p')
+      ua="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/''${chromium:-158}.0.0.0 Safari/537.36"
+      export AGENT_BROWSER_ARGS="--password-store=kwallet6,--user-agent=$ua''${AGENT_BROWSER_ARGS:+,$AGENT_BROWSER_ARGS}"
       if [ -n "''${AB_PROFILE:-}" ]; then
         case "$AB_PROFILE" in
           mitch | malu) ;;
