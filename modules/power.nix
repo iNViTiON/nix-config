@@ -143,12 +143,11 @@ in
   # Runs in post-resume.service, after suspend and hibernate. Remove it once a resume
   # works without it (test with this block commented out after a kernel update).
   powerManagement.resumeCommands = ''
-    sleep 0.2
     vt=$(${pkgs.kbd}/bin/fgconsole)
     other=1
     if [ "$vt" = 1 ]; then other=2; fi
     ${pkgs.kbd}/bin/chvt "$other"
-    sleep 0.1
+    sleep 0.01
     ${pkgs.kbd}/bin/chvt "$vt"
   '';
 }
