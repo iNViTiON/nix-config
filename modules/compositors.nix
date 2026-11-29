@@ -151,7 +151,8 @@ in
     # X11 apps under niri (niri starts it on demand when it's installed)
     xwayland-satellite
     # Tools for the DMS plugins above. Quick Capture: gpu-screen-recorder and wf-recorder
-    # (recording), ffmpeg (GIF, audio merge), imagemagick, img2pdf, zbar (QR codes).
+    # (recording), ffmpeg (GIF, audio merge), imagemagick, img2pdf, zbar (QR codes, also
+    # read by OCR Translate).
     # gpu-screen-recorder here is the plain package: it captures through the screen-cast
     # portal, without the capability wrapper programs.gpu-screen-recorder would add.
     gpu-screen-recorder

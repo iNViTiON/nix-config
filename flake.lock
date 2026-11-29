@@ -105,11 +105,11 @@
     "dms-ocr-translate": {
       "flake": false,
       "locked": {
-        "lastModified": 1792875412,
-        "narHash": "sha256-0piGEWjohvx+h6DkVopTf+ZwPlPnQ3ct+sVZFSPNUio=",
+        "lastModified": 1795973490,
+        "narHash": "sha256-TBShDRTRNw5aOYufGn2CWo2m2TUb8i9LqwGOuky86no=",
         "owner": "iNViTiON",
         "repo": "dms-ocr-translate",
-        "rev": "aae3ffee5948c848ae443756cdf5553fb0772243",
+        "rev": "c7fa76d54628c5585dbd070f4808a171a6edc58a",
         "type": "github"
       },
       "original": {
