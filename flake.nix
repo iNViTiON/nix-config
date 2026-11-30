@@ -3,7 +3,7 @@
 
   inputs = {
     # Was the `nixos` channel.
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Was the `nixos-unstable` channel (`unstable = import <nixos-unstable> { ... }`).
     # Modules get it as the `pkgs-unstable` argument, see `specialArgs` below.
@@ -12,8 +12,10 @@
     # Was the `nixos-hardware` channel.
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
+    # `master` until Home Manager branches `release-26.11`; master's release.json already
+    # says 26.11, so it matches nixpkgs. Switch to `release-26.11` once that branch exists.
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -131,7 +133,7 @@
     };
     # Dux Shell (DMS) plugins, was AvengeMedia/dms-plugins (modules/compositors.nix uses
     # DankKDEConnect, "Phone Connect"). Follows the repo's default branch; `just upp dms-plugins` updates it. Its
-    # plugins need a matching DMS (DMS itself comes from nixpkgs-unstable).
+    # plugins need a matching DMS (DMS itself comes from nixpkgs).
     dms-plugins = {
       url = "github:duxlabs-dev/dux-plugins";
       flake = false;

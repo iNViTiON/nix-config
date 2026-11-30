@@ -33,10 +33,7 @@
       size = 32 * 1024;
     }
   ];
-  boot.initrd.systemd = {
-    enable = true;
-    tpm2.enable = true;
-  };
+  boot.initrd.systemd.tpm2.enable = true;
 
   # /tmp is a plain directory on the btrfs @root subvolume (not tmpfs), so nothing ever
   # emptied it: leftovers piled up, including old `result` links that pinned whole

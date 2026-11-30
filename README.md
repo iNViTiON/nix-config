@@ -155,10 +155,10 @@ pkgs/usbeehive/              moved from ~/Documents/usbeehive-flake
 
 | Input | Replaces | Pinned to | Notes |
 | --- | --- | --- | --- |
-| `nixpkgs` | `nixos` channel | branch `nixos-26.05` | |
+| `nixpkgs` | `nixos` channel | branch `nixos-26.11` | |
 | `nixpkgs-unstable` | `nixos-unstable` channel | branch `nixos-unstable` | the old channel was stale (older than 26.05); the lock will be fresh |
 | `nixos-hardware` | `nixos-hardware` channel | `master` | |
-| `home-manager` | new | branch `release-26.05` | follows `nixpkgs` |
+| `home-manager` | new | `master` until `release-26.11` exists, then that branch | follows `nixpkgs` |
 | `lanzaboote` | lon pin (`lon.nix` + `lon.lock`) | **commit** of tag v1.2.0 (26.11 needs >= v1.1.0) | follows `nixpkgs`, as lanzaboote's docs recommend |
 | `auto-cpufreq` | `builtins.getFlake` (master) | **tag** v3.1.0 | builds with the nixpkgs lock upstream ships |
 | `claude-desktop-extra` | `nix profile` | `master` | upstream has no flake.lock, so its nixpkgs is resolved when you lock/update |
@@ -730,7 +730,7 @@ the `niri-spicy` and `niri-spicy-smithay` inputs from `flake.nix`, then `just sw
   automatically for flake systems. `nixpkgs-unstable#` is registered as well.
 - **`command-not-found` turns itself off.** It needs `programs.sqlite`, which only
   channel tarballs ship. If you want it back, use nix-index or point `nixpkgs.url` at
-  `https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz`.
+  `https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst`.
 - **All `pkgs-unstable.*` packages move to a fresh nixos-unstable.** The old channel was
   months behind. github-copilot-cli goes from 1.0.44 (local checkout) to current unstable.
 - **auto-cpufreq is pinned to release v3.1.0**, instead of following whatever `master` was.

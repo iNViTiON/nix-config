@@ -8,10 +8,6 @@
   boot = {
     # Enable "Silent boot"
     consoleLogLevel = 3;
-    initrd = {
-      verbose = false;
-      systemd.enable = true;
-    };
     kernelParams = [
       "quiet"
       "splash"

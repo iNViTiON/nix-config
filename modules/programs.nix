@@ -84,5 +84,6 @@ in
       enable = true;
       clock24 = true;
     };
+    vlc.enable = true;
   };
 }

@@ -243,7 +243,7 @@ in
     fi
     if [[ -f $f ]]; then
       XDG_RUNTIME_DIR=''${XDG_RUNTIME_DIR:-/run/user/$(id -u)} run ${pkgs.coreutils}/bin/timeout 5 \
-        ${lib.getExe osConfig.programs.dms-shell.package} ipc call settings set \
+        ${lib.getExe osConfig.programs.dux-shell.package} ipc call settings set \
         customPowerActionHibernate "$cmd" >/dev/null 2>&1 || true
     fi
   '';

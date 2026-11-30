@@ -20,8 +20,6 @@
     pkgs-unstable.cloudflared
     intel-npu-driver
     ntfs3g # `bu`: mount looks for the mount.ntfs-3g helper in system paths
-    opendrop
-    owl # with opendrop; needs root / monitor mode
     python3
     usbutils # `refprintd` runs usbreset with sudo
     util-linux

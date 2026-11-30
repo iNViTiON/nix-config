@@ -7,7 +7,6 @@
   inputs,
   lib,
   pkgs,
-  pkgs-unstable,
   ...
 }:
 let
@@ -40,6 +39,7 @@ in
       SHADERC_LIB_DIR = "${lib.getLib spicyPkgs.shaderc}/lib";
     });
   };
+  services.displayManager.defaultSession = "niri";
 
   # ---- KDE Wallet in niri ----
   # The niri module turns on gnome-keyring by default. Keep KWallet as the only secret
@@ -105,15 +105,12 @@ in
   # (`systemctl --user add-wants niri.service dms`): it starts and stops with niri, never
   # runs in Plasma, and systemd restarts it if it crashes. So niri's config must not also
   # spawn it.
-  programs.dms-shell = {
+  # DMS and its Quickshell come from nixpkgs (26.11: dux-shell 2.1.2, quickshell 0.3.2). The
+  # module also installs matugen (wallpaper colors) and cava; the system monitor (dgop) is
+  # built into DMS's own backend now, so dux-gop isn't installed.
+  programs.dux-shell = {
     enable = true;
     systemd.target = "niri.service";
-    # DMS from nixos-unstable (2.0.x, renamed dux-shell; 26.05 has 1.4.x), with the Quickshell
-    # it's built for. The option keeps its old name until our NixOS release has dux-shell.
-    # Its companion tools (dux-gop, matugen), which this module installs, come from unstable
-    # through an overlay in ./nix.nix.
-    package = pkgs-unstable.dux-shell;
-    quickshell.package = pkgs-unstable.quickshell;
     # "Phone Connect": KDE Connect in DMS's bar and control center (battery, ring phone,
     # send files, clipboard, SMS, browse files). Uses the KDE Connect daemon that already
     # runs (programs.kdeconnect). Turn it on in DMS Settings -> Plugins.

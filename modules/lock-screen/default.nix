@@ -34,7 +34,7 @@ let
     '';
   };
 
-  quickshell = config.programs.dms-shell.quickshell.package;
+  quickshell = config.programs.dux-shell.quickshell.package;
 
   # Small helper the lock screen runs for the status line, the profile picture and the weather location.
   mitch-lock-info = pkgs.writeShellApplication {

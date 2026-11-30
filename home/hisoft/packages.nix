@@ -1,6 +1,6 @@
 # User packages: personal apps and dev tools. Moved here from the system package list,
 # plus the former `nix profile` installs. Not on PATH under `sudo su` (`sudo cmd` works).
-# `pkgs` is nixos-26.05, `pkgs-unstable` is nixos-unstable.
+# `pkgs` is nixos-26.11, `pkgs-unstable` is nixos-unstable.
 {
   inputs,
   pkgs,
@@ -79,7 +79,6 @@ in
     (with pkgs; [
       # Chat / media / office
       discord
-      vlc
       libreoffice-qt
       kdePackages.kate
       #  thunderbird
