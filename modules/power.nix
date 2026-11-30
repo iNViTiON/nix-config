@@ -1,6 +1,5 @@
-# CPU frequency/power management with auto-cpufreq.
+# CPU power management: power-profiles-daemon plus Intel LPMD, and the battery charge hold.
 {
-  inputs,
   pkgs,
   ...
 }:
@@ -89,15 +88,34 @@ let
   };
 in
 {
-  imports = [
-    # Was `(builtins.getFlake "github:AdnanHodzic/auto-cpufreq").nixosModules.default`.
-    inputs.auto-cpufreq.nixosModules.default
-  ];
+  # Power profiles (Plasma, DMS, `powerprofilesctl`) set EPP, EPB and the ThinkPad
+  # platform profile. The profile only changes when picked, and survives reboots.
+  # Replaced auto-cpufreq (2026-11).
+  services.power-profiles-daemon.enable = true;
 
-  programs.auto-cpufreq.enable = true;
-
-  # KDE Plasma 6 built-in power is conflict with auto-cpufreq
-  services.power-profiles-daemon.enable = false;
+  # Intel Low Power Mode Daemon, driven by the power profile. Intel's Lunar Lake file
+  # (intel_lpmd_config_F6_M189.xml) ships it off in every profile; overridden here:
+  # - Power Saver: forced on. All of system/user/machine.slice and the IRQs are confined
+  #   to the low-power E-cores (CPUs 4-7) until the profile changes. Slow on purpose.
+  #   Apps started meanwhile may size thread pools to 4 CPUs; restart them after leaving.
+  #   ppd remembers the profile, so shutting down in Power Saver boots confined.
+  # - Balanced: automatic. Intel's workload-hint states set EPP (192 idle, 64 under
+  #   sustained/bursty load, 128 GPU busy) and confine the slices to the CPUs the
+  #   firmware's HFI hints mark as low-power, if any (these states turn HFI on even
+  #   though the file says HfiLpmEnable 0).
+  # - Performance: off (plain ppd).
+  # Mode 0 = confinement through systemd AllowedCPUs (runtime only, a reboot clears it).
+  # If lpmd crashes while confined, its restart takes 4-7 as the original: reboot.
+  # State: `sudo intel_lpmd_control STATUS`; `systemctl show -p AllowedCPUs user.slice`.
+  services.intel-lpmd = {
+    enable = true;
+    configOverrides = {
+      Mode = 0;
+      PowersaverDef = 1;
+      BalancedDef = 0;
+      PerformanceDef = -1;
+    };
+  };
 
   environment.systemPackages = [ bat-hold ];
 

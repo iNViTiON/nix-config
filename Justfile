@@ -180,7 +180,6 @@ llm-update:
 # tag/commit in flake.nix first, because `nix flake update` never moves a pin.
 releases:
     gh release list --repo nix-community/lanzaboote --limit 3
-    gh release list --repo AdnanHodzic/auto-cpufreq --limit 3
 
 # Commit of a lanzaboote release tag, for its pin in flake.nix, e.g. `just lanzaboote-rev v1.2.0`
 lanzaboote-rev tag:

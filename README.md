@@ -94,7 +94,7 @@ modules/                     NixOS modules
   programs.nix               programs.* block, system shell aliases (zed, zudoedit)
   services.nix               misc services.* block
   packages.nix               system packages (root/boot/hardware-level only)
-  power.nix                  auto-cpufreq module, power-profiles-daemon off
+  power.nix                  power-profiles-daemon + Intel LPMD, battery charge hold
   estonian-id.nix            EE ID packages, pcscd, web-eid/opensc /etc entries
   browser-integration.nix    Plasma/Bitwarden native messaging, Vivaldi activation script
   quickshare.nix             rquickshare + LocalSend, firewall ports
@@ -160,7 +160,6 @@ pkgs/usbeehive/              moved from ~/Documents/usbeehive-flake
 | `nixos-hardware` | `nixos-hardware` channel | `master` | |
 | `home-manager` | new | `master` until `release-26.11` exists, then that branch | follows `nixpkgs` |
 | `lanzaboote` | lon pin (`lon.nix` + `lon.lock`) | **commit** of tag v1.2.0 (26.11 needs >= v1.1.0) | follows `nixpkgs`, as lanzaboote's docs recommend |
-| `auto-cpufreq` | `builtins.getFlake` (master) | **tag** v3.1.0 | builds with the nixpkgs lock upstream ships |
 | `claude-desktop-extra` | `nix profile` | `master` | upstream has no flake.lock, so its nixpkgs is resolved when you lock/update |
 | `mangameeya-rush` (`github:iNViTiON/MangaMeeyaRush`) | `nix profile` (local `git+file:` MangaMeeyaCE) | `main` | builds with its own flake.lock; only pushed commits count |
 | `strata` (`github:iNViTiON/strata/release`) | Th1nkK1D's `pkgs/strata` | branch `release` | my Strata fork, assembled by its CI; builds with its own flake.lock (no `follows`) so it matches the build in the `invition` Cachix cache and is downloaded, not compiled |
@@ -174,20 +173,18 @@ download and some duplicated dependencies.
 
 ## Updating pinned inputs
 
-Two inputs are pinned, because they run as root or in the boot chain:
+One input is pinned, because it is in the boot chain:
 
 | Input | Pinned to (in `flake.nix`) | Upgrade when |
 | --- | --- | --- |
 | `lanzaboote` | commit `c1c5edd31802d181c8aa2c71588995d93425d650` (= release tag v1.2.0) | you choose to; boot-critical |
-| `auto-cpufreq` | release tag `v3.1.0` | you choose to |
 
-`just up` (update everything) and `just upp <input>` **never** move these pins. A commit
-can't move, and a tag resolves to the same commit every time, so these two only change
-when you edit `flake.nix`. Everything else moves normally with `just up`.
+`just up` (update everything) and `just upp <input>` **never** move this pin. A commit
+can't move, so it only changes when you edit `flake.nix`. Everything else moves normally with `just up`.
 
 Both helper recipes need network access and `gh`, which is logged in already:
 
-- `just releases`: the 3 latest releases of lanzaboote and of auto-cpufreq.
+- `just releases`: the 3 latest releases of lanzaboote.
 - `just lanzaboote-rev <tag>`: the commit behind a lanzaboote release tag.
 
 ### lanzaboote (commit pin, boot-critical)
@@ -247,45 +244,6 @@ just boot
 ```
 If no entry boots, boot the NixOS USB stick, or temporarily turn Secure Boot off in the
 firmware settings.
-
-### auto-cpufreq (tag pin)
-
-1. See the latest releases, and read what changed:
-   ```bash
-   just releases
-   ```
-   ```bash
-   gh release view v3.2.0 --repo AdnanHodzic/auto-cpufreq
-   ```
-2. Change the tag in `flake.nix`. For example:
-   ```nix
-   auto-cpufreq.url = "github:AdnanHodzic/auto-cpufreq/v3.2.0";
-   ```
-3. Lock only that input, review, and switch:
-   ```bash
-   just upp auto-cpufreq
-   ```
-   ```bash
-   just diff
-   ```
-   ```bash
-   just switch
-   ```
-4. Check the daemon, then commit:
-   ```bash
-   systemctl status auto-cpufreq
-   ```
-   ```bash
-   git commit -am "auto-cpufreq: v3.1.0 -> v3.2.0"
-   ```
-
-If something breaks, undo the change and switch back:
-```bash
-git checkout HEAD -- flake.nix flake.lock
-```
-```bash
-just switch
-```
 
 ## Switching
 
@@ -544,11 +502,11 @@ Run from `~/nixos-config`; `just` with no arguments lists the recipes. Plain
 | --- | --- |
 | rebuild + activate | `just switch` or `nixos-rebuild switch --sudo` |
 | build and show the diff first | `just diff` (nh prints added/removed/changed packages; `switch`, `boot`, `test` print it too) |
-| update everything (except the two pins) | `just up`, then `just diff` and `just switch` |
+| update everything (except the lanzaboote pin) | `just up`, then `just diff` and `just switch` |
 | update one or more inputs | `just upp <input>…` (for Claude Desktop: the `claude-update` alias) |
 | after pushing MangaMeeyaRush `main` | `just upp mangameeya-rush` |
 | try unpushed MangaMeeya work | `nixos-rebuild build --override-input mangameeya-rush git+file:///home/hisoft/Documents/MangaMeeyaCE` |
-| upgrade lanzaboote / auto-cpufreq | see "Updating pinned inputs" |
+| upgrade lanzaboote | see "Updating pinned inputs" |
 | format | `just fmt` |
 | garbage-collect | `just gc` |
 | deduplicate the store (hard links) | `just optimise` (or `just optimize`) |
@@ -653,8 +611,6 @@ Check for missing pieces:
 dms doctor
 ```
 Expected leftovers:
-- **power-profiles-daemon: Not available** (warning). It's off because auto-cpufreq
-  manages CPU power (`modules/power.nix`), so DMS has no power-profile switch.
 - **danksearch: Not installed.** Optional: indexed file search in the launcher (type `/`).
   nixpkgs has it as `dsearch`.
 

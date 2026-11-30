@@ -32,15 +32,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Was `builtins.getFlake "github:AdnanHodzic/auto-cpufreq"` (unlocked master, needed
-    # --impure). Runs as a root daemon, so it is pinned to a release tag: `nix flake update`
-    # re-resolves the tag to the same commit. To upgrade: `just releases`, change the tag
-    # here, then `just upp auto-cpufreq`.
-    # No `follows`: it builds with the nixpkgs lock upstream ships and tested with.
-    # (`follows` stays on home-manager and lanzaboote, which plug into the system itself
-    # and whose docs recommend it.)
-    auto-cpufreq.url = "github:AdnanHodzic/auto-cpufreq/v3.2.0";
-
     # Was `builtins.fetchTarball ".../nixpkgs-xr/archive/main.tar.gz"` in vr.nix.
     # Uncomment together with the ./modules/vr.nix import in hosts/mix-nixos/default.nix.
     # nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
