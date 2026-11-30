@@ -18,13 +18,15 @@
     };
 
     # Was pinned with lon (lon.nix + lon.lock, `frozen: true`) at v1.0.0. Pinned here to the
-    # commit of release tag v1.0.0, so even `nix flake update` can never move it.
+    # commit of a release tag, so even `nix flake update` can never move it. NixOS 26.11
+    # needs v1.1.0 or newer: v1.0.0's module still sets boot.bootspec.enable, which 26.11
+    # removed (evaluation fails).
     # To upgrade: `just releases` lists new tags; `just lanzaboote-rev v1.2.0` prints that
     # tag's commit; paste it below, then `just upp lanzaboote`.
     # Boot-critical: read the CHANGELOG first, bump it on its own (not together with other
     # updates), and keep a NixOS USB stick and your LUKS passphrase at hand.
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/e8c096ade12ec9130ff931b0f0e25d2f1bc63607"; # v1.0.0
+      url = "github:nix-community/lanzaboote/c1c5edd31802d181c8aa2c71588995d93425d650"; # v1.2.0
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

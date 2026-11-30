@@ -159,7 +159,7 @@ pkgs/usbeehive/              moved from ~/Documents/usbeehive-flake
 | `nixpkgs-unstable` | `nixos-unstable` channel | branch `nixos-unstable` | the old channel was stale (older than 26.05); the lock will be fresh |
 | `nixos-hardware` | `nixos-hardware` channel | `master` | |
 | `home-manager` | new | branch `release-26.05` | follows `nixpkgs` |
-| `lanzaboote` | lon pin (`lon.nix` + `lon.lock`) | **commit** of tag v1.0.0 | follows `nixpkgs`, as lanzaboote's docs recommend |
+| `lanzaboote` | lon pin (`lon.nix` + `lon.lock`) | **commit** of tag v1.2.0 (26.11 needs >= v1.1.0) | follows `nixpkgs`, as lanzaboote's docs recommend |
 | `auto-cpufreq` | `builtins.getFlake` (master) | **tag** v3.1.0 | builds with the nixpkgs lock upstream ships |
 | `claude-desktop-extra` | `nix profile` | `master` | upstream has no flake.lock, so its nixpkgs is resolved when you lock/update |
 | `mangameeya-rush` (`github:iNViTiON/MangaMeeyaRush`) | `nix profile` (local `git+file:` MangaMeeyaCE) | `main` | builds with its own flake.lock; only pushed commits count |
@@ -178,7 +178,7 @@ Two inputs are pinned, because they run as root or in the boot chain:
 
 | Input | Pinned to (in `flake.nix`) | Upgrade when |
 | --- | --- | --- |
-| `lanzaboote` | commit `e8c096ade12ec9130ff931b0f0e25d2f1bc63607` (= release tag v1.0.0) | you choose to; boot-critical |
+| `lanzaboote` | commit `c1c5edd31802d181c8aa2c71588995d93425d650` (= release tag v1.2.0) | you choose to; boot-critical |
 | `auto-cpufreq` | release tag `v3.1.0` | you choose to |
 
 `just up` (update everything) and `just upp <input>` **never** move these pins. A commit
