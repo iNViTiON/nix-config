@@ -52,10 +52,13 @@ let
 
   # Embeddings for Open WebUI's document search: embeddinggemma-2 (text, image, audio) on
   # llama.cpp. Ollama can't serve it: its tags need MLX and its llama.cpp is too old.
-  # Versions and hashes are in ../pkgs/local-llm/pins.json; refresh with `just llm-update`.
+  # The model files' versions and hashes are in ../pkgs/local-llm/pins.json; refresh with
+  # `just llm-update`.
   pins = (builtins.fromJSON (builtins.readFile ../pkgs/local-llm/pins.json)).embeddingGemma;
   embedPort = 8089;
-  llamaCpp = pkgs-unstable.callPackage ../pkgs/local-llm/llama-cpp.nix { };
+  # nixpkgs-unstable's llama.cpp 1.1.0 has embeddinggemma-2 support (llama.cpp PR
+  # #30054, merged after 0.6.0, which 0.6.0 lacked).
+  llamaCpp = pkgs-unstable.llama-cpp.override { vulkanSupport = true; };
   embedFile =
     part:
     pkgs.fetchurl {
