@@ -57,7 +57,15 @@ let
       mkdir -p "$AGENT_BROWSER_DOWNLOAD_PATH"
       if [ -z "''${AGENT_BROWSER_ENCRYPTION_KEY:-}" ]; then
         key=$(kwallet-query -r encryption-key -f agent-browser kdewallet 2>/dev/null || true)
-        if [[ $key =~ ^[0-9a-f]{64}$ ]]; then export AGENT_BROWSER_ENCRYPTION_KEY=$key; fi
+        if [[ $key =~ ^[0-9a-f]{64}$ ]]; then
+          export AGENT_BROWSER_ENCRYPTION_KEY=$key
+        elif [ -z "''${AGENT_BROWSER_ALLOW_PLAIN:-}" ]; then
+          # Without the key, saved sessions (cookies) would be written as plain text.
+          echo "agent-browser: no valid encryption-key in KWallet (folder agent-browser)," >&2
+          echo "so saved sessions would be plain text. Unlock the wallet or add the key;" >&2
+          echo "AGENT_BROWSER_ALLOW_PLAIN=1 starts without it." >&2
+          exit 1
+        fi
       fi
       # The package's own bin/agent-browser is a wrapper that force-sets (--set)
       # AGENT_BROWSER_EXECUTABLE_PATH to its bundled Chromium, overriding Helium above, so
