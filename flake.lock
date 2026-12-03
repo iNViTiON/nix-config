@@ -35,11 +35,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1795629401,
-        "narHash": "sha256-iepcux/nlZaM3RliqctE3YW+16AFhfvHgkwrlf/k7gA=",
+        "lastModified": 1796321410,
+        "narHash": "sha256-YlePz8T8kaCRcny0rSjZoMzrqe+z0YlpaWckabpn0gg=",
         "owner": "patrickjaja",
         "repo": "claude-desktop-extra",
-        "rev": "e9114e967ca76bb8bdec8aa6acc33ad197bbc446",
+        "rev": "81222327db8cc33f77192ab40b1e9823c69ffcce",
         "type": "github"
       },
       "original": {
