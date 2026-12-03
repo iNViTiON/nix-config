@@ -142,6 +142,7 @@ in
       # through PySide6's shiboken6; unstable's doesn't.
       onedrivegui
       telegram-desktop
+      beeper
       zoom-us
       gimp
       zed-editor-fhs
