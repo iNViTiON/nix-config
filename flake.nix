@@ -12,10 +12,8 @@
     # Was the `nixos-hardware` channel.
     nixos-hardware.url = "github:NixOS/nixos-hardware";
 
-    # `master` until Home Manager branches `release-26.11`; master's release.json already
-    # says 26.11, so it matches nixpkgs. Switch to `release-26.11` once that branch exists.
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

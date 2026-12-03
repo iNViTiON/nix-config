@@ -158,7 +158,7 @@ pkgs/usbeehive/              moved from ~/Documents/usbeehive-flake
 | `nixpkgs` | `nixos` channel | branch `nixos-26.11` | |
 | `nixpkgs-unstable` | `nixos-unstable` channel | branch `nixos-unstable` | the old channel was stale (older than 26.05); the lock will be fresh |
 | `nixos-hardware` | `nixos-hardware` channel | `master` | |
-| `home-manager` | new | `master` until `release-26.11` exists, then that branch | follows `nixpkgs` |
+| `home-manager` | new | branch `release-26.11` | follows `nixpkgs` |
 | `lanzaboote` | lon pin (`lon.nix` + `lon.lock`) | **commit** of tag v1.2.0 (26.11 needs >= v1.1.0) | follows `nixpkgs`, as lanzaboote's docs recommend |
 | `claude-desktop-extra` | `nix profile` | `master` | upstream has no flake.lock, so its nixpkgs is resolved when you lock/update |
 | `mangameeya-rush` (`github:iNViTiON/MangaMeeyaRush`) | `nix profile` (local `git+file:` MangaMeeyaCE) | `main` | builds with its own flake.lock; only pushed commits count |
