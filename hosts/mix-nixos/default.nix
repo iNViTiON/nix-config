@@ -35,7 +35,9 @@
     # Lock screen with the same scene, run by DMS through `mitch-lock`
     ../../modules/lock-screen
     # Claude Desktop now comes from the claude-desktop-extra flake input
-    # (home/hisoft/packages.nix), which replaced claude-desktop.nix.
+    # (home/hisoft/packages.nix), which replaced claude-desktop.nix. Its NixOS module
+    # holds the TPM access rule (tpmAccess below).
+    inputs.claude-desktop-extra.nixosModules.default
     ../../modules/docker.nix
     ../../modules/faster-boot.nix
     ../../modules/japanese.nix # fcitx5 + Mozc; Super+Space switches EN/TH/JA
@@ -91,6 +93,14 @@
     directory = "/home/hisoft/Documents/local-llm-npu-translator";
     devices = "all";
   };
+
+  # Claude Desktop keeps its device identity key in the TPM; cloud Cowork and Dispatch
+  # only reach this computer's Computer Use with that key. A udev uaccess rule gives
+  # whoever is logged in at the screen read/write on /dev/tpmrm0 (never /dev/tpm0).
+  # Any program they run can then also clear the TPM, which drops the TPM-sealed keys
+  # of both BitLocker (Windows) and the LUKS root (boot.nix): keep the BitLocker
+  # recovery key and the LUKS passphrase at hand. Off: set false, switch, log out.
+  programs.claude-desktop-extra.tpmAccess.enable = true;
 
   # mix custom
   services.fprintd.enable = true;
