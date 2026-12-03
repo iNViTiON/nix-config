@@ -610,11 +610,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796220536,
-        "narHash": "sha256-4/9z0eXAGpwb/GbyPkf+MMDe+P+GW3AZWBLynQslcmM=",
+        "lastModified": 1796305370,
+        "narHash": "sha256-28xScrmussbb+86Wee/iCZOzKA7t52CitboYc5kj/N8=",
         "owner": "nolabs-ai",
         "repo": "nono",
-        "rev": "e2fa405decf421a3317d7481748a4201f5a497ae",
+        "rev": "ceb5c80b807b95a6d4b1194741cbd48cfae2282f",
         "type": "github"
       },
       "original": {
