@@ -93,8 +93,13 @@
 
     # niri fork with experimental HDR output (mainline niri has none yet), used by
     # modules/compositors.nix. Community fork by kode54 tracking the `spicy-main` branch;
-    # built from source (no binary cache), with its own nixpkgs lock.
-    niri-spicy.url = "github:losnoco/niri/spicy-main";
+    # built from source (no binary cache). Follows our nixpkgs: niri loads the system Mesa
+    # from /run/opengl-driver, which needs a glibc at least as new as the one it was built
+    # with (with its own older lock, 26.11's Mesa failed to load and niri froze at login).
+    niri-spicy = {
+      url = "github:losnoco/niri/spicy-main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # niri-spicy's Cargo.toml patches Smithay to a sibling checkout (../smithay) of this
     # fork, which holds the HDR / color-management code; modules/compositors.nix puts it
     # there at build time. Update both together: `just upp niri-spicy niri-spicy-smithay`.

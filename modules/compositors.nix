@@ -11,8 +11,8 @@
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
-  # The nixpkgs niri-spicy builds with (its own flake.lock). Extra build inputs come from
-  # here too, so everything linked into niri shares one glibc.
+  # The nixpkgs niri-spicy builds with (our nixpkgs, through `follows` in flake.nix). Extra
+  # build inputs come from here too, so everything linked into niri shares one glibc.
   spicyPkgs = inputs.niri-spicy.inputs.nixpkgs.legacyPackages.${system};
 in
 {
