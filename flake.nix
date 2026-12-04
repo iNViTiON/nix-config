@@ -49,12 +49,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Own project (local clone: ~/Documents/MangaMeeyaCE), uses its own flake.lock (no
-    # `follows`), so the system gets the same build as `nix build` in the repo.
     # Tracks the pushed `main` branch. After pushing: `nix flake update mangameeya-rush`.
     # To try unpushed local work without touching flake.lock:
     #   nixos-rebuild build --override-input mangameeya-rush git+file:///home/hisoft/Documents/MangaMeeyaCE
-    mangameeya-rush.url = "github:iNViTiON/MangaMeeyaRush";
+    mangameeya-rush = {
+      url = "github:iNViTiON/MangaMeeyaRush";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # Own fork of Strata (keyboard-first file manager, local clone: ~/Documents/strata):
     # upstream plus my features, assembled on the `release` branch by the fork's CI, which
