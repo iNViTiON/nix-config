@@ -58,7 +58,7 @@ let
           mode "2880x1800@120.000"
           scale 1
           position x=0 y=0
-          variable-refresh-rate on-demand=true
+          variable-refresh-rate
           // niri-spicy's experimental HDR. mode="on" keeps the desktop in HDR like Plasma,
           // so windowed HDR content (e.g. HDR video in Vivaldi) shows as HDR.
           hdr mode="on" {
