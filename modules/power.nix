@@ -151,4 +151,22 @@ in
       ExecStop = release;
     };
   };
+
+  # Workaround: since ~2026-11-10 (kernel 7.3.x is the main suspect; 7.3.0 was fine, niri
+  # unchanged), the panel stays black after nearly every wake from sleep, though niri and
+  # the lock screen keep running. Switching to another VT and back (Ctrl+Alt+Fx, then the
+  # session's) brings it back: niri drops and retakes the display and redraws it all.
+  # Do that switch here, automatically, back to whichever VT was in front (the session's,
+  # or SDDM's). The session stays locked: niri keeps the lock across the switch.
+  # Runs when sleep-actions.service stops, on every wake from suspend and hibernate. Removed once (2026-12-03) and
+  # put back two days later: 7.3.7 still wakes to a black panel. Remove it once a resume
+  # works without it (test with this block commented out after a kernel update).
+  powerManagement.resumeCommands = ''
+    vt=$(${pkgs.kbd}/bin/fgconsole)
+    other=1
+    if [ "$vt" = 1 ]; then other=2; fi
+    ${pkgs.kbd}/bin/chvt "$other"
+    sleep 0.01
+    ${pkgs.kbd}/bin/chvt "$vt"
+  '';
 }
