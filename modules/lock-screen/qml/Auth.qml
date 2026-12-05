@@ -62,6 +62,12 @@ Scope {
         configDirectory: auth.pamDir
 
         onMessageChanged: {
+            // a normal prompt means the reader answered, so the error count starts over. Each sleep ends the
+            // running fingerprint check with an error (fprintd stops for it), and a lock that lasts through
+            // several sleeps must not use up its tries that way.
+            if (message.length > 0 && !messageIsError) {
+                errors = 0;
+            }
             if (message.length > 0 && !auth.isError) {
                 auth.message = message;
             }
@@ -70,7 +76,7 @@ Scope {
             if (result === PamResult.Success) {
                 auth.finish();
             } else if (result === PamResult.Error) {
-                // no reader, or fprintd not ready yet: try a few more times, then give up quietly
+                // no reader, or fprintd not ready yet: try a few more times in a row, then give up quietly
                 errors++;
                 if (errors < 5)
                     retry.restart();
