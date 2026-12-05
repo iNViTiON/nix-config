@@ -1,8 +1,8 @@
 import QtQuick
 import QtQuick.Controls
 
-// Login screen: the same scene as the Mitch boot splash (Mitch whisking, Mälu hopping, friends around),
-// on true black. The crafting bar over Mitch's head fills while logging in.
+// Login screen: the same scene as the mitch boot splash (mitch whisking, mälu hopping, friends around),
+// on true black. The crafting bar over mitch's head fills while logging in.
 Rectangle {
     id: root
     color: "#000000"
@@ -16,7 +16,7 @@ Rectangle {
     readonly property real bk: 1.8
 
     // Gaegu, the handwriting font shared with the lock screen (it looks smaller than the default, so sizes are larger)
-    FontLoader { id: gaegu; source: "assets/GaeguMitch.ttf" }
+    FontLoader { id: gaegu; source: "assets/Gaegumitch.ttf" }
     readonly property string face: gaegu.status === FontLoader.Ready ? gaegu.name : "sans-serif"
 
     // seconds since start; drives every animation (same maths as the Plymouth theme)
@@ -96,7 +96,8 @@ Rectangle {
         scale: Math.min(root.width / width, root.height / height)
         opacity: root.fade
 
-        // floating accents
+        // The moving pictures are SceneSprites: their shader moves them on the GPU (../../mitch-scene), the same way
+        // as the boot splash and the lock screen move them. Floating accents first.
         Repeater {
             model: [
                 { src: "a_star", x: 1800, y: 450, p: 2.2, ph: 0,   tw: true,  fl: false },
@@ -105,21 +106,25 @@ Rectangle {
                 { src: "a_bdash", x: 108, y: 846, p: 2.6, ph: 1.0, tw: true,  fl: false },
                 { src: "a_pdash", x: 2610, y: 1440, p: 3.4, ph: 0.4, tw: false, fl: true }
             ]
-            delegate: Image {
+            delegate: SceneSprite {
                 required property var modelData
-                readonly property real wave: Math.sin(2 * Math.PI * (root.time / modelData.p + modelData.ph))
-                source: "assets/" + modelData.src + ".png"
+                sceneTime: root.time
+                cycle: modelData.p
+                kind: 1
+                period: modelData.p
+                delay: modelData.ph
+                twinkle: modelData.tw ? 1 : 0
+                floats: modelData.fl ? 1 : 0
+                source0: "assets/" + modelData.src + ".png"
                 x: modelData.x / root.bk
-                y: modelData.y / root.bk + (modelData.fl ? 14 * wave : 0)
+                y: modelData.y / root.bk
                 width: sourceSize.width / root.bk
                 height: sourceSize.height / root.bk
-                opacity: modelData.tw ? 0.25 + 0.75 * (0.5 + 0.5 * wave) : 1
-                smooth: true
-                mipmap: true
             }
         }
 
-        // friends and Mälu; list order is the draw order (back row first)
+        // friends and mälu; list order is the draw order (back row first). Same table as the lock screen's
+        // (../../lock-screen/qml/LockView.qml).
         Repeater {
             model: [
                 { name: "pear", cx: 522, ground: 1247, lw: 324, lh: 329, cw: 350, ch: 397, ox: 26, h: 40, q: 0.08, d: 3.4, dl: -0.7, x: -50, jig: false, malu: false },
@@ -129,39 +134,59 @@ Rectangle {
                 { name: "flat", cx: 306, ground: 1399, lw: 468, lh: 157, cw: 505, ch: 221, ox: 37, h: 0, q: 0, d: 2.8, dl: 0, x: 0, jig: true, malu: false },
                 { name: "malu", cx: 1026, ground: 1428, lw: 468, lh: 317, cw: 468, ch: 317, ox: 0, h: 130, q: 0.15, d: 2.6, dl: 0, x: 0, jig: false, malu: true }
             ]
-            delegate: Friend {
+            delegate: SceneSprite {
                 required property var modelData
-                d: modelData
-                time: root.time
+                readonly property var d: modelData
+                sceneTime: root.time
+                cycle: 2 * d.d
+                kind: 0
+                period: d.d
+                delay: d.dl
+                hopHeight: d.h
+                squash: d.q
+                travel: d.x
+                jig: d.jig ? 1 : 0
+                originX: d.lw / 2 / root.bk
+                originY: d.lh / root.bk
+                flipShift: d.ox / root.bk
+                // mälu has one picture; the others face left, and those that travel have a mirrored "_f" one
+                source0: "assets/" + d.name + (d.malu ? "" : "_n") + ".png"
+                source1: d.x !== 0 ? "assets/" + d.name + "_f.png" : ""
+                x: d.cx / root.bk - originX
+                y: (d.ground - d.lh) / root.bk
+                width: d.cw / root.bk
+                height: d.ch / root.bk
             }
         }
 
-        // Mitch, whisking
-        Item {
-            id: mitch
-            readonly property real bob: 5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * root.time / 0.55))
-            Image {
-                source: "assets/mitch.png"
-                x: 1314 / root.bk
-                y: 666 / root.bk - mitch.bob
-                width: 624 / root.bk
-                height: 777 / root.bk
-                smooth: true
-                mipmap: true
-            }
-            Image {
-                readonly property real sp: (root.time / 0.55) % 1
-                source: "assets/swish" + (Math.floor(sp * 3) % 3) + ".png"
-                x: 1403 / root.bk
-                y: 1314 / root.bk - mitch.bob
-                width: 189 / root.bk
-                height: 162 / root.bk
-                opacity: Math.sin(Math.PI * sp)
-                smooth: true
-            }
+        // mitch, whisking, and the swish under the whisk
+        SceneSprite {
+            sceneTime: root.time
+            cycle: 0.55
+            kind: 2
+            period: 0.55
+            source0: "assets/mitch.png"
+            x: 1314 / root.bk
+            y: 666 / root.bk
+            width: 624 / root.bk
+            height: 777 / root.bk
+        }
+        SceneSprite {
+            sceneTime: root.time
+            cycle: 0.55
+            kind: 3
+            period: 0.55
+            source0: "assets/swish0.png"
+            source1: "assets/swish1.png"
+            source2: "assets/swish2.png"
+            mipmap: false
+            x: 1403 / root.bk
+            y: 1314 / root.bk
+            width: 189 / root.bk
+            height: 162 / root.bk
         }
 
-        // crafting bar over Mitch's head
+        // crafting bar over mitch's head
         Rectangle {
             id: bar
             property real progress: 0

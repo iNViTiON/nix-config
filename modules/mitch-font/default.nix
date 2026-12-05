@@ -1,4 +1,4 @@
-# "Gaegu Mitch": Gaegu (the handwriting font used on the lock screen and login screen) plus the letters it lacks,
+# "Gaegu mitch": Gaegu (the handwriting font used on the lock screen and login screen) plus the letters it lacks,
 # built when the system is built. Gaegu has no ä ö ü õ and no kana. See ./build.py for how they are added.
 # Both source fonts are under the SIL Open Font License; the result is a modified version, so it has its own name.
 { pkgs }:
@@ -17,5 +17,5 @@ pkgs.runCommand "gaegu-mitch-font"
   { nativeBuildInputs = [ (pkgs.python3.withPackages (p: [ p.fonttools ])) ]; }
   ''
     mkdir -p $out/share/fonts/truetype
-    python3 ${./build.py} ${gaegu} ${yomogi} $out/share/fonts/truetype/GaeguMitch-Regular.ttf
+    python3 ${./build.py} ${gaegu} ${yomogi} $out/share/fonts/truetype/Gaegumitch-Regular.ttf
   ''

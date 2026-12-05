@@ -1,4 +1,4 @@
-"""Build "Gaegu Mitch": Gaegu plus the letters and scripts it lacks.
+"""Build "Gaegu mitch": Gaegu plus the letters and scripts it lacks.
 
   - ä ö ü õ and Ä Ö Ü Õ, made from Gaegu's own letters with its period (two dots) or tilde above them
   - hiragana, katakana, kanji and common Japanese punctuation, taken from Yomogi (also a hand-drawn font) and
@@ -102,7 +102,7 @@ for table in ("hdmx", "LTSH", "VDMX", "DSIG"):
         del font[table]
 
 # a new name, since this is a modified font
-names = {1: "Gaegu Mitch", 3: "GaeguMitch-Regular", 4: "Gaegu Mitch Regular", 6: "GaeguMitch-Regular"}
+names = {1: "Gaegu mitch", 3: "Gaegumitch-Regular", 4: "Gaegu mitch Regular", 6: "Gaegumitch-Regular"}
 for record in font["name"].names:
     if record.nameID in names:
         record.string = names[record.nameID]

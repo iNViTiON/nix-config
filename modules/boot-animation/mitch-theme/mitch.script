@@ -1,4 +1,4 @@
-# Mitch and Mälu boot splash. Stage is 2880x1800 (16:10), every asset is baked at that size and
+# mitch and mälu boot splash. Stage is 2880x1800 (16:10), every asset is baked at that size and
 # scaled once at load to the real screen. Natural facing of all sprites is left; "_f" files are
 # mirrored (composite with the colour shadow mirrored too).
 BAKED_W = 2880;
@@ -146,7 +146,7 @@ accents[4] = Accent("a_pdash", 2610, 1440, 3.4, 0.4, 0, 1);
 
 NA = 5;
 
-# Mitch
+# mitch
 mitch_img = Image("mitch.png");
 mitch = Sprite(Scaled(mitch_img, mitch_img.GetWidth(), mitch_img.GetHeight()));
 mitch.SetZ(4);
@@ -214,7 +214,7 @@ fun Refresh() {
   local.t = frame / FPS;
   local.fade = Clamp(t / 0.7, 0, 1);
 
-  # friends and Mälu
+  # friends and mälu
   for (local.i = 0; local.i < NF; local.i++) {
     local.f = friends[local.i];
     local.u = ((t - f.dl) / f.d) % 1;           # hop phase; dl < 0 starts mid-cycle
@@ -261,7 +261,7 @@ fun Refresh() {
     if (a.tw) a.spr.SetOpacity(fade * (0.25 + 0.75 * (0.5 + 0.5 * ph))); else a.spr.SetOpacity(fade);
   }
 
-  # Mitch bobbing, with swish marks next to the whisk
+  # mitch bobbing, with swish marks next to the whisk
   local.bob = 5 * 1.8 * (0.5 - 0.5 * Math.Cos(2 * Math.Pi * t / 0.55));
   mitch.SetPosition(SX(1314), SY(666 - bob), 4);
   mitch.SetOpacity(fade);

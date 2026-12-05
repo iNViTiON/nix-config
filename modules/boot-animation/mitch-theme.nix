@@ -1,5 +1,5 @@
-# Plymouth script theme: Mitch whisking matcha, Mälu and friends waiting (2880x1800 sprites,
-# scaled at load to the real screen). Sprites come from the brand files (Mitch logo SVG, "Mälu CI"
+# Plymouth script theme: mitch whisking matcha, mälu and friends waiting (2880x1800 sprites,
+# scaled at load to the real screen). Sprites come from the brand files (mitch logo SVG, "mälu CI"
 # PDF page 4), recoloured cream for a true-black background.
 { stdenvNoCC }:
 stdenvNoCC.mkDerivation {

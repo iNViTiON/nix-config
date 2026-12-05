@@ -97,7 +97,7 @@ FocusScope {
             lumaProc.running = true;
     }
 
-    FontLoader { id: gaegu; source: "assets/GaeguMitch.ttf" }
+    FontLoader { id: gaegu; source: "assets/Gaegumitch.ttf" }
     readonly property string face: gaegu.status === FontLoader.Ready ? gaegu.name : "sans-serif"
 
     // ---- wallpaper. Only bright pictures are dimmed (the cream line art needs a darker ground); a dark wallpaper
@@ -115,29 +115,35 @@ FocusScope {
         }
     }
     onWallpaperChanged: if (wallpaper !== "") lumaProc.running = true
-    Rectangle { anchors.fill: parent; color: "#000000" }
-    Image {
-        id: wall
+    // The blurred, dimmed wallpaper doesn't change while locked, so it is drawn once into a texture (layer) and
+    // each frame only copies that texture, instead of running the blur at every refresh (120 a second here).
+    // The fade-in only changes the layer's opacity, which doesn't redraw it. The surface itself is black.
+    Item {
         anchors.fill: parent
-        source: view.wallpaper !== "" ? "file://" + view.wallpaper : ""
-        fillMode: Image.PreserveAspectCrop
-        asynchronous: true
-        visible: false
-    }
-    MultiEffect {
-        anchors.fill: parent
-        source: wall
         visible: wall.status === Image.Ready
-        blurEnabled: true
-        blur: 0.4
-        blurMax: 40
         opacity: view.fade
-    }
-    // dim by brightness: nothing for a dark wallpaper, up to half for a bright one
-    Rectangle {
-        anchors.fill: parent
-        color: "#000000"
-        opacity: Math.max(0, Math.min(0.5, (view.luma - 0.25))) * view.fade
+        layer.enabled: true
+        Image {
+            id: wall
+            anchors.fill: parent
+            source: view.wallpaper !== "" ? "file://" + view.wallpaper : ""
+            fillMode: Image.PreserveAspectCrop
+            asynchronous: true
+            visible: false
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: wall
+            blurEnabled: true
+            blur: 0.4
+            blurMax: 40
+        }
+        // dim by brightness: nothing for a dark wallpaper, up to half for a bright one
+        Rectangle {
+            anchors.fill: parent
+            color: "#000000"
+            opacity: Math.max(0, Math.min(0.5, (view.luma - 0.25)))
+        }
     }
 
     // ---- scene on a 1600x1000 stage ----
@@ -149,6 +155,8 @@ FocusScope {
         scale: Math.min(view.width / width, view.height / height)
         opacity: view.fade
 
+        // The moving pictures are SceneSprites: their shader moves them on the GPU (../../mitch-scene), the same way
+        // as the boot splash and the login screen move them.
         Repeater {
             model: [
                 { src: "a_star", x: 1800, y: 450, p: 2.2, ph: 0,   tw: true,  fl: false },
@@ -157,20 +165,24 @@ FocusScope {
                 { src: "a_bdash", x: 108, y: 846, p: 2.6, ph: 1.0, tw: true,  fl: false },
                 { src: "a_pdash", x: 2610, y: 1440, p: 3.4, ph: 0.4, tw: false, fl: true }
             ]
-            delegate: Image {
+            delegate: SceneSprite {
                 required property var modelData
-                readonly property real wave: Math.sin(2 * Math.PI * (view.time / modelData.p + modelData.ph))
-                source: "assets/" + modelData.src + ".png"
+                sceneTime: view.time
+                cycle: modelData.p
+                kind: 1
+                period: modelData.p
+                delay: modelData.ph
+                twinkle: modelData.tw ? 1 : 0
+                floats: modelData.fl ? 1 : 0
+                source0: "assets/" + modelData.src + ".png"
                 x: modelData.x / view.bk
-                y: modelData.y / view.bk + (modelData.fl ? 14 * wave : 0)
+                y: modelData.y / view.bk
                 width: sourceSize.width / view.bk
                 height: sourceSize.height / view.bk
-                opacity: modelData.tw ? 0.25 + 0.75 * (0.5 + 0.5 * wave) : 1
-                smooth: true
-                mipmap: true
             }
         }
 
+        // friends and mälu: the same table as the login screen's (../../sddm-theme/theme/Main.qml)
         Repeater {
             model: [
                 { name: "pear", cx: 522, ground: 1247, lw: 324, lh: 329, cw: 350, ch: 397, ox: 26, h: 40, q: 0.08, d: 3.4, dl: -0.7, x: -50, jig: false, malu: false },
@@ -180,35 +192,56 @@ FocusScope {
                 { name: "flat", cx: 306, ground: 1399, lw: 468, lh: 157, cw: 505, ch: 221, ox: 37, h: 0, q: 0, d: 2.8, dl: 0, x: 0, jig: true, malu: false },
                 { name: "malu", cx: 1026, ground: 1428, lw: 468, lh: 317, cw: 468, ch: 317, ox: 0, h: 130, q: 0.15, d: 2.6, dl: 0, x: 0, jig: false, malu: true }
             ]
-            delegate: Friend {
+            delegate: SceneSprite {
                 required property var modelData
-                d: modelData
-                time: view.time
+                readonly property var d: modelData
+                sceneTime: view.time
+                cycle: 2 * d.d
+                kind: 0
+                period: d.d
+                delay: d.dl
+                hopHeight: d.h
+                squash: d.q
+                travel: d.x
+                jig: d.jig ? 1 : 0
+                originX: d.lw / 2 / view.bk
+                originY: d.lh / view.bk
+                flipShift: d.ox / view.bk
+                // mälu has one picture; the others face left, and those that travel have a mirrored "_f" one
+                source0: "assets/" + d.name + (d.malu ? "" : "_n") + ".png"
+                source1: d.x !== 0 ? "assets/" + d.name + "_f.png" : ""
+                x: d.cx / view.bk - originX
+                y: (d.ground - d.lh) / view.bk
+                width: d.cw / view.bk
+                height: d.ch / view.bk
             }
         }
 
-        Item {
-            id: mitch
-            readonly property real bob: 5 * (0.5 - 0.5 * Math.cos(2 * Math.PI * view.time / 0.55))
-            Image {
-                source: "assets/mitch.png"
-                x: 1314 / view.bk
-                y: 666 / view.bk - mitch.bob
-                width: 624 / view.bk
-                height: 777 / view.bk
-                smooth: true
-                mipmap: true
-            }
-            Image {
-                readonly property real sp: (view.time / 0.55) % 1
-                source: "assets/swish" + (Math.floor(sp * 3) % 3) + ".png"
-                x: 1403 / view.bk
-                y: 1314 / view.bk - mitch.bob
-                width: 189 / view.bk
-                height: 162 / view.bk
-                opacity: Math.sin(Math.PI * sp)
-                smooth: true
-            }
+        // mitch, bobbing while crafting, and the swish under his hands
+        SceneSprite {
+            sceneTime: view.time
+            cycle: 0.55
+            kind: 2
+            period: 0.55
+            source0: "assets/mitch.png"
+            x: 1314 / view.bk
+            y: 666 / view.bk
+            width: 624 / view.bk
+            height: 777 / view.bk
+        }
+        SceneSprite {
+            sceneTime: view.time
+            cycle: 0.55
+            kind: 3
+            period: 0.55
+            source0: "assets/swish0.png"
+            source1: "assets/swish1.png"
+            source2: "assets/swish2.png"
+            mipmap: false
+            x: 1403 / view.bk
+            y: 1314 / view.bk
+            width: 189 / view.bk
+            height: 162 / view.bk
         }
 
         // crafting bar: only while a password is being checked

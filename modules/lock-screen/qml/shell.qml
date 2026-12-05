@@ -2,9 +2,13 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Bluetooth
+import Quickshell.Networking
 import Quickshell.Services.Mpris
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
-// Mitch lock screen. Started by DMS (customPowerActionLock) through the `mitch-lock` wrapper.
+// mitch lock screen. Started by DMS (customPowerActionLock) through the `mitch-lock` wrapper.
 // Locks first with a black surface and only then loads the wallpaper and the scene.
 // Set MITCH_LOCK_WINDOW=1 to show the same content in a normal window for visual checks (it does not lock).
 ShellRoot {
@@ -14,10 +18,13 @@ ShellRoot {
     readonly property string home: Quickshell.env("HOME")
     readonly property double startedAt: Date.now()
 
+    // Scene time. It stops while the monitors are off (screenOff, below): nothing is drawn or computed then, and
+    // the scene carries on from the same moment when they come back.
     property real time: 0
-    NumberAnimation on time { from: 0; to: 100000; duration: 100000000; loops: Animation.Infinite }
+    NumberAnimation on time { from: 0; to: 100000; duration: 100000000; loops: Animation.Infinite; paused: root.screenOff }
 
-    SystemClock { id: clock; precision: SystemClock.Seconds }
+    // minute ticks are enough unless the clock shows seconds
+    SystemClock { id: clock; precision: root.opt("showSeconds", false) ? SystemClock.Seconds : SystemClock.Minutes }
 
     // DMS's own settings (the ones on its Lock Screen tab), so changing them there changes this lock screen too
     property var settings: ({})
@@ -93,7 +100,6 @@ ShellRoot {
 
     // ---- profile picture, status line, weather and power actions ----
     property string profileImage: ""
-    property string statusText: ""
     property string weatherText: ""
 
     Process {
@@ -102,45 +108,46 @@ ShellRoot {
         stdout: StdioCollector { onStreamFinished: root.profileImage = text.trim() }
     }
 
-    // battery, network, volume and bluetooth, refreshed every 15 seconds
-    Process {
-        id: statusProc
-        command: ["mitch-lock-info", "status"]
-        stdout: StdioCollector { onStreamFinished: root.parseStatus(text) }
+    // Network, bluetooth, volume and battery. Each comes straight from its service (NetworkManager, BlueZ, PipeWire,
+    // UPower), which tells the lock when it changes, so the line updates at once and nothing is polled.
+    PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+    readonly property string statusText: [networkStatus(), bluetoothStatus(), volumeStatus(), batteryStatus()]
+        .filter(t => t !== "").join("   ")
+
+    // the first connected wired or wifi device, like NetworkManager lists them
+    function networkStatus() {
+        const devices = Networking.devices.values;
+        for (let i = 0; i < devices.length; i++) {
+            const d = devices[i];
+            if (!d.connected)
+                continue;
+            if (d.type === DeviceType.Wired)
+                return "wired";
+            if (d.type === DeviceType.Wifi) {
+                const n = d.networks.values.find(n => n.connected);
+                return n ? "wifi " + n.name : "wifi";
+            }
+        }
+        return "";
     }
-    Timer {
-        interval: 15000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: statusProc.running = true
+    function bluetoothStatus() {
+        const adapter = Bluetooth.defaultAdapter;
+        if (!adapter || !adapter.enabled)
+            return "";
+        const n = adapter.devices.values.filter(d => d.connected).length;
+        return n > 0 ? "bluetooth " + n : "bluetooth";
     }
-    function parseStatus(raw) {
-        const kv = {};
-        raw.split("\n").forEach(line => {
-            const i = line.indexOf("=");
-            if (i > 0)
-                kv[line.slice(0, i)] = line.slice(i + 1).trim();
-        });
-        const parts = [];
-        if (kv.network) {
-            const j = kv.network.indexOf(":");
-            const type = kv.network.slice(0, j);
-            parts.push(type === "wifi" ? "wifi " + kv.network.slice(j + 1) : "wired");
-        }
-        if (kv.bluetooth && kv.bluetooth.startsWith("on")) {
-            const n = parseInt(kv.bluetooth.split(" ")[1] || "0");
-            parts.push(n > 0 ? "bluetooth " + n : "bluetooth");
-        }
-        if (kv.volume) {
-            const m = kv.volume.match(/([0-9.]+)/);
-            parts.push(kv.volume.indexOf("MUTED") >= 0 ? "muted" : "vol " + Math.round((m ? parseFloat(m[1]) : 0) * 100) + "%");
-        }
-        if (kv.battery) {
-            const b = kv.battery.split(" ");
-            parts.push("battery " + b[0] + "%" + (b[1] === "Charging" ? " charging" : ""));
-        }
-        statusText = parts.join("   ");
+    function volumeStatus() {
+        const sink = Pipewire.defaultAudioSink;
+        if (!sink || !sink.ready || !sink.audio)
+            return "";
+        return sink.audio.muted ? "muted" : "vol " + Math.round(sink.audio.volume * 100) + "%";
+    }
+    function batteryStatus() {
+        const b = UPower.displayDevice;
+        if (!b || !b.ready || !b.isPresent || b.type !== UPowerDeviceType.Battery)
+            return "";
+        return "battery " + Math.round(b.percentage * 100) + "%" + (b.state === UPowerDeviceState.Charging ? " charging" : "");
     }
 
     // weather from Open-Meteo, like DMS: location from DMS (detected or the fixed one in its session state)
@@ -236,6 +243,10 @@ ShellRoot {
         id: authCtl
         fprintEnabled: root.opt("enableFprint", false)
         onSucceeded: {
+            // a fingerprint is not input to niri, so an unlock while the screen is dark has to wake it; detached,
+            // because the lock quits a moment later
+            if (root.screenOff)
+                Quickshell.execDetached(["niri", "msg", "action", "power-on-monitors"]);
             // logind has to hear about it, or DMS keeps thinking the session is locked
             unlockCall.running = true;
             quitTimer.start();
@@ -251,12 +262,33 @@ ShellRoot {
         }
     }
 
-    // DMS's "turn monitors off on lock": niri only here; it wakes them again on any input
+    // Monitors off while locked, niri only here. DMS's "monitor timeout after lock" (its Power & Sleep settings,
+    // separate for battery and AC) only works for DMS's own lock screen: with a custom lock command DMS never
+    // counts itself locked and skips it, so the screen used to stay on, animating at full refresh, until suspend.
+    // Goes dark after that long without input. Unlike DMS, apps that block idle are ignored: nothing behind the
+    // lock can be watched, and niri keeps a D-Bus idle block (org.freedesktop.ScreenSaver) even with no window
+    // shown, which would keep the lock lit for as long as that app runs.
+    // "Turn monitors off on lock" goes dark 5 seconds after locking instead, the first time.
+    // niri wakes the monitors again on any input; the scene is paused in between (screenOff).
+    property bool screenOff: false
+    property bool wokenOnce: false
+    readonly property int postLockMonitorTimeout: opt(UPower.onBattery ? "batteryPostLockMonitorTimeout" : "acPostLockMonitorTimeout", 0)
     Process { id: monitorsOff; command: ["niri", "msg", "action", "power-off-monitors"] }
-    Timer {
-        interval: 5000
-        running: !root.windowed && root.opt("lockScreenPowerOffMonitorsOnLock", false) && Quickshell.env("NIRI_SOCKET") !== ""
-        onTriggered: monitorsOff.running = true
+    Process { id: monitorsOn; command: ["niri", "msg", "action", "power-on-monitors"] }
+    IdleMonitor {
+        enabled: !root.windowed && Quickshell.env("NIRI_SOCKET") !== "" && timeout > 0
+        timeout: root.opt("lockScreenPowerOffMonitorsOnLock", false) && !root.wokenOnce ? 5 : root.postLockMonitorTimeout
+        respectInhibitors: false
+        onIsIdleChanged: {
+            if (isIdle) {
+                root.screenOff = true;
+                monitorsOff.running = true;
+            } else if (root.screenOff) {
+                root.screenOff = false;
+                root.wokenOnce = true;
+                monitorsOn.running = true;
+            }
+        }
     }
 
     Component {
