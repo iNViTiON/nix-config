@@ -75,6 +75,9 @@ in
     # Screen recording and streaming. Captures through the ScreenCast portal (PipeWire):
     # in OBS add a "Screen Capture (PipeWire)" source, then pick a screen or a window.
     obs-studio.enable = true;
+    # OpenLogi: settings app for Logitech HID++ mice and keyboards (buttons, DPI, battery),
+    # an open alternative to Logi Options+. Also installs its udev rules for device access.
+    openlogi.enable = true;
     ssh.startAgent = true;
     steam = {
       enable = true;
