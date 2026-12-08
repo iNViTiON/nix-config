@@ -162,6 +162,7 @@ in
   # put back two days later: 7.3.7 still wakes to a black panel. Remove it once a resume
   # works without it (test with this block commented out after a kernel update).
   powerManagement.resumeCommands = ''
+    sleep 0.01
     vt=$(${pkgs.kbd}/bin/fgconsole)
     other=1
     if [ "$vt" = 1 ]; then other=2; fi
