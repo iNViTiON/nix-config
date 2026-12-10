@@ -92,12 +92,7 @@ in
     malu = "mälu";
   };
 
-  # DRM (Netflix, Spotify web): Helium ships no Widevine CDM and its own folder is in the
-  # read-only store. Its component updater reads this hint file to find a sideloaded one,
-  # here nixpkgs' widevine-cdm. https://github.com/imputnet/helium/issues/116
-  # Vivaldi needs none of this: it downloads its own copy into ~/.config/vivaldi.
-  home-manager.users.hisoft.xdg.configFile."net.imput.helium/WidevineCdm/latest-component-updated-widevine-cdm".text =
-    builtins.toJSON {
-      Path = "${pkgs.widevine-cdm}/share/google/chrome/WidevineCdm";
-    };
+  # DRM (Netflix, Spotify web): Helium 0.23.1+ downloads Widevine itself once you agree,
+  # then asks per site. No sideloaded copy here: without that consent Helium deletes
+  # ~/.config/net.imput.helium/WidevineCdm at startup (imputnet/helium#3052).
 }
