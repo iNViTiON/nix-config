@@ -65,7 +65,8 @@ in
       "--disable-features=DisableLoadExtensionCommandLineSwitch"
     ];
     # Written to /etc/chromium/policies/managed (and /etc/helium/...).
-    policies = extensionPolicy;
+    # disabled from bug https://github.com/imputnet/helium/issues/1737
+    # policies = extensionPolicy;
   };
 
   # Ladybird (alpha), from its flake's own package: downloaded from its cache, never built
