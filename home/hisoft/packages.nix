@@ -47,6 +47,7 @@ let
         esac
         export AGENT_BROWSER_PROFILE="$HOME/.agent-browser/profiles/$AB_PROFILE"
         export AGENT_BROWSER_SESSION="$AB_PROFILE"
+        export AGENT_BROWSER_RESTORE_SAVE="''${AGENT_BROWSER_RESTORE_SAVE:-never}"
       fi
       # Fixed download folder per profile (throwaway: "temp"), so a download link clicked
       # with the core MCP tools lands somewhere known; the "debug" tool set (download to a
