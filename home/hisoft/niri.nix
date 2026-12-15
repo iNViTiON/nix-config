@@ -1,5 +1,5 @@
 # niri: some settings are set here; ~/.config/niri/config.kdl stays your own file. It
-# includes four files from here (each `include optional=true …`):
+# includes five files from here (each `include optional=true …`):
 # - nix-outputs.kdl: the laptop panel, with HDR. Written by the niri-hdr-brightness
 #   service below (it has to change at runtime). Included *before* DMS's dms/outputs.kdl,
 #   because niri uses the first `output` block for a given name and ignores later ones.
@@ -7,7 +7,9 @@
 # - nix-layout.kdl: layout settings and a window rule, written by Home Manager.
 # - nix-binds.kdl: key binds, written by Home Manager. Included after config.kdl's `binds`
 #   block, because a later bind replaces an earlier one for the same key.
-# Change them here and `just switch`; niri reloads by itself.
+# - nix-debug.kdl: the renderer (Vulkan), written by Home Manager.
+# Change them here and `just switch`; niri reloads by itself (the renderer only takes
+# effect at the next login).
 {
   config,
   lib,
@@ -167,6 +169,18 @@ in
     window-rule {
         match app-id="org.kde.plasma.emojier"
         open-floating true
+    }
+  '';
+
+  # Renderer: niri-spicy's experimental Vulkan renderer instead of OpenGL ES, on trial since
+  # 2026-12-15 (GLES baseline on battery, balanced, brightness 120/496: idle ~3.0 W, niri
+  # 1 % CPU; windowed 60 fps animation ~5.8 W, niri 13 % CPU, render GPU 19 % busy).
+  # Read only when niri starts: log out and back in after changing it. If niri won't start
+  # with it, log in to Plasma and delete ~/.config/niri/nix-debug.kdl (back on the next
+  # switch), or remove this file setting and switch.
+  xdg.configFile."niri/nix-debug.kdl".text = ''
+    debug {
+        vulkan-renderer
     }
   '';
 

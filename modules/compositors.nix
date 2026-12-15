@@ -30,6 +30,7 @@ in
     #   niri-spicy-smithay input there before the build starts.
     # - Its Vulkan renderer compiles shaders with the shaderc crate. Link the packaged
     #   libshaderc; otherwise shaderc-sys tries to build shaderc from source (needs cmake).
+    # - The Vulkan renderer loads libvulkan.so.1 at runtime; add vulkan-loader to the RUNPATH.
     package = inputs.niri-spicy.packages.${system}.niri.overrideAttrs (old: {
       postUnpack = (old.postUnpack or "") + ''
         cp -r ${inputs.niri-spicy-smithay} "$NIX_BUILD_TOP/smithay"
@@ -37,6 +38,12 @@ in
       '';
       buildInputs = (old.buildInputs or [ ]) ++ [ spicyPkgs.shaderc ];
       SHADERC_LIB_DIR = "${lib.getLib spicyPkgs.shaderc}/lib";
+      # The Vulkan renderer dlopens libvulkan.so.1 at startup. Without the loader on the
+      # binary's RUNPATH, niri panics with "Failed to load the Vulkan library".
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ pkgs.patchelf ];
+      postFixup = (old.postFixup or "") + ''
+        patchelf --add-rpath ${lib.getLib spicyPkgs.vulkan-loader}/lib $out/bin/niri
+      '';
     });
   };
   services.displayManager.defaultSession = "niri";
