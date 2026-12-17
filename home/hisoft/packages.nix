@@ -3,6 +3,7 @@
 # `pkgs` is nixos-26.11, `pkgs-unstable` is nixos-unstable.
 {
   inputs,
+  osConfig,
   pkgs,
   pkgs-unstable,
   ...
@@ -189,6 +190,29 @@ in
   # session (systemd user manager), so it also covers the app's own "start at login" entry
   # (~/.config/autostart/claude.desktop), which the app writes itself without the flag.
   systemd.user.sessionVariables.CLAUDE_DISABLE_SANDBOX = "1";
+
+  # OpenLogi's background agent (the app itself comes from programs.openlogi in
+  # ../../modules/programs.nix). Its "launch at login" setting linked the unit in ~/.config
+  # to one fixed store path, so after a rebuild the old agent kept running, came back at
+  # every login, and would fail to start once garbage collection removed that path. Here
+  # the unit follows the system's package, and a switch that changes it restarts the agent.
+  # The agent leaves a unit in ~/.config alone ("hand-edited ... takes precedence").
+  # force: replaces the two links the app made there, the first time.
+  systemd.user.services.openlogi-agent = {
+    Unit = {
+      Description = "OpenLogi background agent (Logitech HID++ device control)";
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${osConfig.programs.openlogi.package}/bin/openlogi-agent";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+  xdg.configFile."systemd/user/openlogi-agent.service".force = true;
+  xdg.configFile."systemd/user/graphical-session.target.wants/openlogi-agent.service".force =
+    true;
 
   # Wrangler (from project dev shells, not installed here) writes a debug log per run;
   # they piled up to ~126k files / 5.7G by 2026-10. The daily user
