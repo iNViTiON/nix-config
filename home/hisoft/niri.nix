@@ -192,6 +192,9 @@ in
         Mod+D hotkey-overlay-title="Run an Application: DMS" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
         Alt+Space hotkey-overlay-title="Run an Application: DMS" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
 
+        // DMS control center (quick settings), like Win+A on Windows.
+        Mod+A hotkey-overlay-title="Toggle Control Center: DMS" { spawn "dms" "ipc" "call" "control-center" "toggle"; }
+
         // File manager, like Super+E on Windows and in Plasma.
         Mod+E hotkey-overlay-title="Open File Manager: Strata" { spawn "strata"; }
 
