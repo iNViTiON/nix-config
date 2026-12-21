@@ -77,6 +77,10 @@ let
   };
 in
 {
+  # Google Antigravity pack (app, CLI, IDE), all in its own file: delete this line and
+  # the file to remove all of it.
+  imports = [ ./antigravity.nix ];
+
   home.packages =
     (with pkgs; [
       # Chat / media / office
