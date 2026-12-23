@@ -218,6 +218,12 @@ in
         // ...and its window on its own, to type or paste text to translate.
         Mod+Shift+T hotkey-overlay-title="Open the Translator" { spawn "dms" "ipc" "call" "ocrTranslate" "toggle"; }
 
+        // Windowed (fake) fullscreen: the app is told it is fullscreen, so it hides its own
+        // toolbars and borders (browser tabs, video player controls), but the window keeps
+        // its place and size in the column, next to the others. Real fullscreen stays on
+        // Mod+Shift+F (config.kdl); niri's default config has this on Mod+Ctrl+Shift+F.
+        Mod+Alt+F hotkey-overlay-title="Toggle Windowed Fullscreen" { toggle-windowed-fullscreen; }
+
         // Volume and brightness keys; DMS's on-screen bar shows the new value. 5% per press,
         // 1% with Shift (like Plasma), 10% with Ctrl. allow-when-locked=true keeps them
         // working on the lock screen. Brightness uses brightnessctl instead of DMS's own
