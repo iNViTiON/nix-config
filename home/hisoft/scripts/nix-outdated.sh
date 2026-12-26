@@ -29,6 +29,13 @@ nix-store -qR "${old[@]}" 2>/dev/null | sort -u > "$tmp/old" || true
 denied=0
 for d in /proc/[0-9]*; do
   pid=${d#/proc/}
+  # Kernel threads and zombies have no program file, so no exe link even for root: skip
+  # them, or they would be counted as unreadable below. In /proc/PID/stat the fields after
+  # the name's closing ")" start with the state (Z = zombie); the 7th is the flags, where
+  # 0x00200000 is PF_KTHREAD.
+  stat=$(cat "$d/stat" 2>/dev/null) || continue
+  read -r -a st <<< "${stat##*) }"
+  if [[ ${st[0]} == Z ]] || ((st[6] & 0x00200000)); then continue; fi
   if ! exe=$(readlink "$d/exe" 2>/dev/null); then
     if [[ -e $d ]]; then denied=$((denied + 1)); fi
     continue
@@ -79,7 +86,11 @@ else
   echo "Every readable process runs the current system's build."
 fi
 if ((denied > 0)); then
-  echo "$denied processes not readable (root's, other users'): run with sudo to include them."
+  if ((EUID == 0)); then
+    echo "$denied processes not readable."
+  else
+    echo "$denied processes not readable (root's, other users'): run with sudo to include them."
+  fi
 fi
 
 booted=$(readlink -f /run/booted-system/kernel)
