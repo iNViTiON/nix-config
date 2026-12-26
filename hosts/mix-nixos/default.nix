@@ -84,9 +84,10 @@
     updateMicrocode = true;
   };
 
-  # NPU translation server for Llama Franca and OCR Translate (module from the
-  # local-llm-npu-translator flake input), run from the checkout: auto-starts at login. All
-  # devices are served so clients can pick GPU/CPU, but a plain model name stays on the NPU.
+  # NPU translation server for Llama Franca and OCR Translate (module and package from the
+  # local-llm-npu-translator flake input; `directory` holds the converted model and compile
+  # cache): auto-starts at login. All devices are served so clients can pick GPU/CPU, but a
+  # plain model name stays on the NPU.
   services.npu-translator = {
     enable = true;
     user = "hisoft";

@@ -149,8 +149,10 @@
       url = "github:iNViTiON/dms-ocr-translate";
       flake = false;
     };
-    # NPU translation server: only its NixOS module comes from here (hosts/mix-nixos); the
-    # service runs from the checkout in ~/Documents, which holds the converted model.
+    # NPU translation server: its NixOS module and the server package (Python environment
+    # built from its uv.lock) come from here (hosts/mix-nixos). The checkout in ~/Documents
+    # only holds the converted model and the compile cache. After pushing a change:
+    # `just upp local-llm-npu-translator`, then switch (the service restarts by itself).
     local-llm-npu-translator = {
       url = "github:iNViTiON/local-llm-npu-translator";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
